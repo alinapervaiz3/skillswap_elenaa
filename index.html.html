@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SkillSwap — Learn · Teach · Earn (All-in-One)</title>
+
+<!-- Inline CSS: professional dark-blue theme -->
+<style>
+  :root{
+    --bg:#071226; --panel:#0f2744; --card:#0e334f;
+    --muted-panel:#081827; --accent:#0e6fb9; --accent-2:#1fb6ff;
+    --glass:rgba(255,255,255,0.03); --text:#e9f3ff; --muted:#9fb4ce;
+    --success:#1fb56b; --danger:#ff6b6b; --radius:12px; --shadow:0 10px 30px rgba(2,8,20,0.6);
+    --mono: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  :root.light{
+    --bg:#f5f7fb; --panel:#ffffff; --card:#ffffff; --muted-panel:#f0f5fb;
+    --accent:#0e4a86; --accent-2:#0b6fb9; --glass:rgba(0,0,0,0.03);
+    --text:#072033; --muted:#5b6b73; --shadow:0 8px 22px rgba(14,74,134,0.06);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;font-family:var(--mono);background:
+      radial-gradient(800px 400px at 8% 8%, rgba(14,74,134,0.06), transparent),
+      linear-gradient(180deg,var(--bg),var(--bg));
+    color:var(--text);-webkit-font-smoothing:antialiased;transition:background .32s,color .32s;
+  }
+
+  /* container */
+  .container{max-width:1200px;margin:0 auto;padding:18px}
+
+  /* header */
+  header.appbar{position:sticky;top:0;z-index:1100;background:linear-gradient(90deg,var(--panel), rgba(0,0,0,0));border-bottom:1px solid rgba(255,255,255,0.02);backdrop-filter:blur(6px)}
+  header .container{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:12px 18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+  .brand h1{margin:0;font-size:18px}
+  nav.mainnav{display:flex;gap:8px;align-items:center}
+  nav.mainnav a{padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+  nav.mainnav a.active{background:rgba(255,255,255,0.02);color:var(--text)}
+  .actions{display:flex;gap:10px;align-items:center}
+
+  /* theme toggle */
+  .theme-toggle{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px 10px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+  /* hero */
+  section.hero{padding:42px 18px 28px 18px;text-align:center}
+  .hero-title{font-size:40px;margin:6px 0;font-weight:800}
+  .hero-sub{color:var(--muted);margin-bottom:18px}
+  .searchbar{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;margin:0 auto;max-width:920px}
+  .searchbar input{flex:1;padding:14px;border-radius:999px;border:none;background:var(--card);color:var(--text);font-size:15px}
+  .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:800}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+  .pill{display:inline-flex;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.02);color:var(--muted);font-weight:700}
+
+  /* layout sections */
+  main{padding-bottom:80px}
+  section{padding:28px 12px}
+  .hidden{display:none}
+
+  /* cards & grids */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:980px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:640px){ .grid{grid-template-columns:1fr} }
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));padding:14px;border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;transition:transform .18s ease}
+  .card:hover{transform:translateY(-6px)}
+  .thumb{height:160px;border-radius:10px;overflow:hidden;background:#021826;display:flex;align-items:center;justify-content:center}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .meta-left{display:flex;align-items:center;gap:12px}
+  .avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+  .title{font-weight:800;font-size:15px}
+  .subtitle{font-size:13px;color:var(--muted)}
+  .price{font-weight:900;color:var(--accent);font-size:15px}
+
+  /* services grid */
+  .services-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* dashboard */
+  .dashboard-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+  @media (max-width:920px){ .dashboard-grid{grid-template-columns:1fr} }
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px}
+  .stat-grid{display:flex;gap:12px;flex-wrap:wrap}
+  .stat{flex:1;padding:12px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent)}
+
+  /* profile */
+  .profile-header{display:flex;gap:16px;align-items:center}
+  .big-avatar{width:84px;height:84px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+
+  /* messages */
+  .messages{display:flex;gap:12px;flex-wrap:wrap}
+  .threads{width:280px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:10px;border-radius:10px;max-height:520px;overflow:auto}
+  .thread-item{padding:10px;border-radius:10px;display:flex;gap:10px;align-items:center;cursor:pointer}
+  .thread-item:hover{background:rgba(255,255,255,0.02)}
+
+  /* overlay / detail page */
+  .overlay{position:fixed;inset:0;background:rgba(3,10,20,0.6);backdrop-filter: blur(6px);display:flex;align-items:center;justify-content:center;z-index:1500;opacity:0;pointer-events:none;transition:opacity .18s}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .detail{width:min(980px,96%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,var(--panel),var(--card));padding:22px;border-radius:14px;box-shadow:var(--shadow)}
+  .detail .thumb-large{height:320px;border-radius:10px;overflow:hidden}
+  .detail h2{margin:12px 0 8px}
+  .detail .pill{display:inline-flex;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:700;color:var(--muted)}
+
+  /* small helpers */
+  .muted{color:var(--muted)}
+  footer.site-footer{padding:28px 12px;text-align:center;color:var(--muted);margin-top:28px}
+  input,select,textarea{font-family:var(--mono);font-size:14px}
+  .chip-selected{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white}
+  .search-small{padding:10px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text)}
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="appbar" role="banner">
+    <div class="container">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="logo" aria-hidden="true">SS</div>
+        <div>
+          <h1 style="margin:0;font-size:16px">SkillSwap</h1>
+          <div class="muted" style="font-size:12px">Learn · Teach · Earn</div>
+        </div>
+      </div>
+
+      <nav class="mainnav" aria-label="Main navigation">
+        <a data-go="home" class="nav-link active">Home</a>
+        <a data-go="services" class="nav-link">Services</a>
+        <a data-go="projects" class="nav-link">Projects</a>
+        <a data-go="dashboard" class="nav-link">Dashboard</a>
+        <a data-go="profile" class="nav-link">Profile</a>
+        <a data-go="messages" class="nav-link">Messages</a>
+        <a data-go="auth" class="nav-link">Login</a>
+      </nav>
+
+      <div class="actions">
+        <button id="themeBtn" class="theme-toggle" title="Toggle theme">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span style="font-weight:700">Theme</span>
+        </button>
+        <button class="btn btn-primary" onclick="showSection('services')">Create Listing</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN (sections act like pages) -->
+  <main>
+
+    <!-- HOME -->
+    <section id="home" class="hero" aria-labelledby="home-title">
+      <div class="container">
+        <div style="text-align:center" class="fade">
+          <div class="hero-title">Learn · Teach · Earn — SkillSwap</div>
+          <div class="hero-sub">Discover experts, exchange skills, offer lessons, or hire freelancers. No backend — UI mockup only.</div>
+
+          <div class="searchbar" role="search" aria-label="Search services" style="margin-top:18px">
+            <input id="homeSearch" placeholder="Search skills, services, or freelancers (e.g. 'logo design', 'react developer')" aria-label="Search">
+            <button id="homeSearchBtn" class="btn btn-primary">Search</button>
+          </div>
+
+          <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+            <div class="pill">Web Development</div>
+            <div class="pill">Graphic Design</div>
+            <div class="pill">Video Editing</div>
+            <div class="pill">SEO</div>
+            <div class="pill">Voice Over</div>
+            <div class="pill">Language Lessons</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTH (Login / Signup) -->
+    <section id="auth" class="hidden" aria-labelledby="auth-title">
+      <div class="container" style="display:grid;grid-template-columns:1fr 420px;gap:22px;align-items:start">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="avatar" style="width:72px;height:72px;border-radius:12px;font-size:22px">SS</div>
+            <div>
+              <div style="font-weight:900;font-size:18px">Welcome to SkillSwap</div>
+              <div class="muted" style="margin-top:6px">Create an account to start teaching, learning or freelancing.</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px">
+            <div style="padding:12px;border-radius:10px;background:var(--glass)"><strong>Skill Barter</strong><div class="muted">Trade skills directly.</div></div>
+            <div style="padding:12px;border-radius:10px;background:var(--glass)"><strong>Paid Lessons</strong><div class="muted">Create lessons and set prices.</div></div>
+            <div style="padding:12px;border-radius:10px;background:var(--glass)"><strong>Freelance Marketplace</strong><div class="muted">Find clients and hire talent.</div></div>
+            <div style="padding:12px;border-radius:10px;background:var(--glass)"><strong>Secure Payments</strong><div class="muted">Stripe, PayPal, JazzCash (mock).</div></div>
+          </div>
+        </div>
+
+        <aside class="card" style="padding:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:900;font-size:18px">Sign In</div>
+              <div class="muted" style="font-size:13px">Use your email or Google account</div>
+            </div>
+            <div><button id="toSignupBtn" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:var(--muted)">Create account</button></div>
+          </div>
+
+          <form id="loginForm" style="margin-top:12px" onsubmit="return false">
+            <label class="muted" style="font-size:13px;margin-top:8px">Email</label>
+            <input id="loginEmail" type="email" placeholder="you@domain.com" style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text)">
+            <label class="muted" style="font-size:13px;margin-top:8px">Password</label>
+            <div style="position:relative">
+              <input id="loginPassword" type="password" placeholder="••••••••" style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text)">
+              <button type="button" id="pwdToggle" style="position:absolute;right:8px;top:9px;background:transparent;border:none;color:var(--muted);cursor:pointer">Show</button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+              <label style="font-size:13px;color:var(--muted)"><input id="remember" type="checkbox" style="margin-right:8px"> Remember me</label>
+              <a href="#" style="color:var(--accent);font-weight:700;font-size:13px">Forgot?</a>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button id="loginBtn" class="btn btn-primary" style="flex:1">Sign In</button>
+              <button id="demoBtn" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:12px;border-radius:10px;color:var(--muted)">Demo</button>
+            </div>
+
+            <div style="text-align:center;margin-top:12px;color:var(--muted)">or continue with</div>
+
+            <button id="googleBtn" type="button" class="btn" style="margin-top:10px;background:#fff;color:#222;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;justify-content:center">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 11v2h7.6C19.9 16 16.2 20 12 20c-4.9 0-9-4.1-9-9s4.1-9 9-9c2.4 0 4.6.9 6.3 2.4l-1.9 1.9C15.9 6 14 5 12 5 8.1 5 5 8.1 5 12s3.1 7 7 7c3.9 0 6.5-2.9 6.5-6.9 0-.5 0-1.1-.1-1.6H12z"/></svg>
+              Continue with Google
+            </button>
+
+            <div class="muted" style="font-size:12px;margin-top:10px;text-align:center">By continuing you agree to our <a href="#" style="color:var(--accent);font-weight:700">Terms</a></div>
+          </form>
+
+          <!-- SIGNUP (hidden) -->
+          <form id="signupForm" class="hidden" style="margin-top:12px" onsubmit="return false">
+            <input id="fullName" placeholder="Full name" style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text);margin-top:8px">
+            <input id="signupEmail" placeholder="Email" style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text);margin-top:8px">
+            <div style="position:relative;margin-top:8px">
+              <input id="signupPassword" placeholder="Create password" type="password" style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text)">
+              <button type="button" id="signupPwdToggle" style="position:absolute;right:8px;top:8px;background:transparent;border:none;color:var(--muted)">Show</button>
+            </div>
+            <select id="roleSelect" style="margin-top:8px;padding:10px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text)">
+              <option value="">I'm a...</option><option value="learner">Learner / Student</option><option value="instructor">Instructor / Teacher</option><option value="freelancer">Freelancer</option>
+            </select>
+            <input id="skills" placeholder="Skills (comma separated)" style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text);margin-top:8px">
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="createBtn" class="btn btn-primary" style="flex:1">Create Account</button>
+              <button id="toLogin" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04)">Back</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="hidden" aria-labelledby="services-title">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h2 style="margin:0">Explore Services</h2>
+
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input id="serviceSearch" class="search-small" placeholder="Search services..." aria-label="Search services">
+            <div class="chips" id="categoryChips" role="tablist" aria-label="Categories">
+              <div class="pill chip chip-selected" data-cat="all">All</div>
+              <div class="pill chip" data-cat="design">Design</div>
+              <div class="pill chip" data-cat="tech">Tech</div>
+              <div class="pill chip" data-cat="marketing">Marketing</div>
+              <div class="pill chip" data-cat="writing">Writing</div>
+              <div class="pill chip" data-cat="business">Business</div>
+            </div>
+            <button id="clearFilters" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)">Clear</button>
+          </div>
+        </div>
+
+        <div style="height:18px"></div>
+
+        <div id="servicesGrid" class="services-grid grid" aria-live="polite">
+          <!-- JS will populate cards -->
+        </div>
+
+        <div style="margin-top:18px;display:flex;justify-content:center">
+          <button id="loadMore" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:10px">Load more</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="hidden">
+      <div class="container">
+        <h2>Open Projects</h2>
+        <div style="display:grid;gap:12px;margin-top:12px">
+          <div class="card project">
+            <div style="width:72px;height:72px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800">P</div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between">
+                <div style="font-weight:900">E-commerce site development</div>
+                <div style="font-weight:900;color:var(--accent)">$3,500</div>
+              </div>
+              <div class="muted" style="margin-top:6px">Looking for React + Node dev for multi-vendor store.</div>
+              <div style="margin-top:10px;display:flex;gap:8px">
+                <button class="btn btn-primary" onclick="alert('Apply flow (mock)')">Apply</button>
+                <button class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04)" onclick="alert('Contact (mock)')">Contact</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card project">
+            <div style="width:72px;height:72px;border-radius:10px;background:linear-gradient(135deg,#ff8a00,#ffb347);display:flex;align-items:center;justify-content:center;font-weight:800">M</div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between">
+                <div style="font-weight:900">SEO & Content Strategy</div>
+                <div style="font-weight:900;color:var(--accent)">$900</div>
+              </div>
+              <div class="muted" style="margin-top:6px">Need long-term partner to grow organic traffic.</div>
+              <div style="margin-top:10px;display:flex;gap:8px">
+                <button class="btn btn-primary" onclick="alert('Apply (mock)')">Apply</button>
+                <button class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04)" onclick="alert('Contact (mock)')">Contact</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="hidden">
+      <div class="container">
+        <h2>Dashboard</h2>
+        <div class="dashboard-grid" style="margin-top:12px">
+          <div>
+            <div class="panel">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div><div style="font-weight:900;font-size:20px">Welcome back, John</div><div class="muted" style="margin-top:6px">Overview of your activity</div></div>
+                <div style="text-align:right"><div style="font-weight:900;color:var(--accent)">$2,420</div><div class="muted" style="font-size:12px">Balance</div></div>
+              </div>
+
+              <div class="stat-grid" style="margin-top:12px">
+                <div class="stat"><div class="muted">Projects Completed</div><div style="font-weight:900">12</div></div>
+                <div class="stat"><div class="muted">Active Gigs</div><div style="font-weight:900">4</div></div>
+                <div class="stat"><div class="muted">Rating</div><div style="font-weight:900">4.8 ★</div></div>
+              </div>
+
+              <div style="margin-top:12px;display:flex;gap:8px">
+                <button class="btn btn-primary">Create Listing</button>
+                <button class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04)">Post Project</button>
+                <button class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04)">Notifications</button>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top:12px">
+              <div style="display:flex;justify-content:space-between"><div style="font-weight:800">Recent Activity</div><div class="muted">See all</div></div>
+              <ul style="list-style:none;margin-top:12px;padding:0;color:var(--muted)">
+                <li style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.02)">Completed order: Logo Design — +$120</li>
+                <li style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);margin-top:8px">New message from Alice</li>
+                <li style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);margin-top:8px">Proposal accepted for 'SEO campaign'</li>
+              </ul>
+            </div>
+          </div>
+
+          <aside>
+            <div class="panel">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div class="big-avatar">J</div>
+                <div><div style="font-weight:900">John Doe</div><div class="muted">UI/UX Designer • New York</div></div>
+              </div>
+
+              <div style="margin-top:12px"><div class="muted">Skills</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><div class="pill">Figma</div><div class="pill">React</div><div class="pill">Illustrator</div></div></div>
+
+              <div style="margin-top:12px"><button class="btn btn-primary" style="width:100%">Edit Profile</button></div>
+            </div>
+
+            <div class="panel" style="margin-top:12px"><strong>Quick Links</strong><div style="margin-top:8px;display:flex;flex-direction:column;gap:8px"><a class="muted" style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.02)" onclick="showSection('services')">My Listings</a><a class="muted" style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.02)" onclick="showSection('messages')">Messages</a></div></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="hidden">
+      <div class="container">
+        <div class="card profile-header">
+          <div class="big-avatar">J</div>
+          <div>
+            <div style="font-weight:900;font-size:20px">John Doe</div>
+            <div class="muted">Senior UI/UX Designer — 5 yrs experience</div>
+            <div style="margin-top:8px;color:var(--accent);font-weight:800">Rating: 4.9 ★</div>
+            <div style="margin-top:10px"><button class="btn btn-primary">Message</button></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px">
+          <div class="panel">
+            <div style="font-weight:800">About</div>
+            <p class="muted" style="margin-top:8px">I craft user-centered interfaces for products that people love.</p>
+
+            <div style="margin-top:12px">
+              <div style="font-weight:800">Services</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:8px">
+                <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02)">Web Design — $400</div>
+                <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02)">App UI — $500</div>
+                <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02)">Branding — $250</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="font-weight:800">Stats</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+              <div style="display:flex;justify-content:space-between"><div class="muted">Response time</div><div style="font-weight:800">within 4 hours</div></div>
+              <div style="display:flex;justify-content:space-between"><div class="muted">Completed</div><div style="font-weight:800">56</div></div>
+              <div style="display:flex;justify-content:space-between"><div class="muted">Orders in queue</div><div style="font-weight:800">1</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section id="messages" class="hidden">
+      <div class="container">
+        <h2>Messages</h2>
+        <div class="messages" style="margin-top:12px">
+          <div class="threads panel">
+            <div style="font-weight:800;margin-bottom:8px">Conversations</div>
+            <div class="thread-item" onclick="openThread('Alice')"><div class="avatar">A</div><div><div style="font-weight:800">Alice Johnson</div><div class="muted">Interested in logo package</div></div></div>
+            <div class="thread-item" onclick="openThread('Bob')"><div class="avatar">B</div><div><div style="font-weight:800">Bob Smith</div><div class="muted">E-commerce project</div></div></div>
+          </div>
+
+          <div class="panel" style="flex:1;min-width:320px">
+            <div style="font-weight:800">Chat — <span id="chatWith">Alice</span></div>
+            <div id="chatWindow" style="margin-top:12px;flex:1;overflow:auto;padding:8px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);min-height:220px">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="align-self:flex-start;background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;max-width:70%">Hi John, I'm interested in a logo redesign.</div>
+                <div style="align-self:flex-end;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:10px;border-radius:10px;max-width:70%">Thanks — can you share samples?</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <input id="msgInput" placeholder="Write a message..." style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--muted-panel);color:var(--text)">
+              <button class="btn btn-primary" onclick="sendMsg()">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SERVICE DETAIL OVERLAY (acts like separate service pages) -->
+  <div id="serviceOverlay" class="overlay" aria-hidden="true" onclick="closeService(event)">
+    <div class="detail" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+      <div style="display:flex;gap:18px;flex-direction:column">
+        <div class="thumb-large"><img id="detailImg" src="" alt="" onerror="this.classList.add('bad');this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22720%22 height=%22320%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230b1b2b%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%239fb4ce%22 font-size=%2232%22>Image not available</text></svg>'"></div>
+
+        <div style="display:flex;gap:12px;align-items:center;justify-content:space-between">
+          <div>
+            <h2 id="detailTitle" style="margin:0">Service Title</h2>
+            <div class="muted" id="detailAuthor" style="margin-top:6px">by Seller</div>
+          </div>
+          <div style="text-align:right">
+            <div class="price" id="detailPrice" style="font-weight:900;font-size:20px;color:var(--accent)">$99</div>
+            <div style="margin-top:6px"><span class="pill">Rating: ★ 4.9</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;justify-content:flex-start">
+          <button class="btn btn-primary" onclick="purchaseService()">Purchase</button>
+          <button class="btn" onclick="sendBarter()">Send Barter Request</button>
+          <button class="btn" onclick="closeService()">Close</button>
+        </div>
+
+        <div>
+          <h4 style="margin:6px 0;color:var(--muted)">Description</h4>
+          <p id="detailDesc" class="muted" style="margin-top:6px">Detailed description will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="font-weight:800">SkillSwap</div>
+        <div class="muted">•</div>
+        <div class="muted">Contact: support@skillswap.test</div>
+        <div class="muted">•</div>
+        <div class="muted">© 2025</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Inline JS: SPA behavior, services generation, filters, search, theme -->
+  <script>
+  /***************** THEME *****************/
+  (function(){
+    const root = document.documentElement;
+    const saved = localStorage.getItem('ss_theme');
+    if(saved === 'light'){ root.classList.add('light'); document.body.classList.add('light'); }
+    const btn = document.getElementById('themeBtn');
+    btn.addEventListener('click', ()=> {
+      if(root.classList.contains('light')){ root.classList.remove('light'); document.body.classList.remove('light'); localStorage.setItem('ss_theme','dark'); }
+      else{ root.classList.add('light'); document.body.classList.add('light'); localStorage.setItem('ss_theme','light'); }
+    });
+  })();
+
+  /***************** NAV & SECTION SWITCHING (SPA) *****************/
+  const sections = ['home','auth','services','projects','dashboard','profile','messages'];
+  function showSection(id){
+    sections.forEach(s=>{
+      const el = document.getElementById(s);
+      if(!el) return;
+      if(s===id) el.classList.remove('hidden'); else el.classList.add('hidden');
+    });
+    // nav link active
+    document.querySelectorAll('nav.mainnav a').forEach(a=>{
+      a.classList.toggle('active', a.getAttribute('data-go')===id);
+    });
+    // scroll top
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  // attach nav links
+  document.querySelectorAll('[data-go]').forEach(a=>{
+    a.addEventListener('click', ()=> showSection(a.getAttribute('data-go')) );
+  });
+  // show default
+  showSection('home');
+
+  /***************** AUTH UI *****************/
+  document.getElementById('toSignupBtn').addEventListener('click', ()=>{
+    document.getElementById('loginForm').classList.add('hidden');
+    document.getElementById('signupForm').classList.remove('hidden');
+  });
+  document.getElementById('toLogin').addEventListener('click', ()=>{
+    document.getElementById('signupForm').classList.add('hidden');
+    document.getElementById('loginForm').classList.remove('hidden');
+  });
+  // show/hide passwords
+  document.getElementById('pwdToggle').addEventListener('click', function(){
+    const p = document.getElementById('loginPassword');
+    p.type = p.type === 'password' ? 'text' : 'password';
+    this.textContent = p.type === 'password' ? 'Show' : 'Hide';
+  });
+  document.getElementById('signupPwdToggle').addEventListener('click', function(){
+    const p = document.getElementById('signupPassword');
+    if(!p) return;
+    p.type = p.type === 'password' ? 'text' : 'password';
+    this.textContent = p.type === 'password' ? 'Show' : 'Hide';
+  });
+  // demo login
+  document.getElementById('demoBtn').addEventListener('click', ()=> {
+    document.getElementById('loginEmail').value = 'demo@skillswap.test';
+    document.getElementById('loginPassword').value = 'demopassword';
+    alert('Demo credentials autofilled (mock).');
+  });
+  // login / create account (mock)
+  document.getElementById('loginBtn').addEventListener('click', ()=>{
+    const em = document.getElementById('loginEmail').value.trim();
+    const pw = document.getElementById('loginPassword').value;
+    if(!em || !pw) { alert('Please enter email and password'); return; }
+    alert('Signed in (mock). Redirecting to Dashboard...');
+    showSection('dashboard');
+  });
+  document.getElementById('createBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('fullName').value || 'New User';
+    alert('Account created (mock). Welcome ' + name + '!');
+    document.getElementById('signupForm').classList.add('hidden');
+    document.getElementById('loginForm').classList.remove('hidden');
+    showSection('dashboard');
+  });
+
+  /***************** SERVICES DATA (40 items) *****************/
+  const services = (()=>{
+    const base = [
+      ['Professional Logo Design','design',45,'DesignGuru','A memorable brand logo with vector files and guidelines.','https://images.unsplash.com/photo-1520962911196-9b60f6b9f8b8?auto=format&fit=crop&w=1200&q=80'],
+      ['Responsive Website Development','tech',580,'WebDevPro','Full-stack responsive website using modern best practices.','https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80'],
+      ['Social Media Video Editing','marketing',90,'ClipMaster','Short-form, attention-grabbing videos for social platforms.','https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80'],
+      ['SEO & Content Strategy','marketing',300,'SEOExpert','Comprehensive SEO audit and content plan to grow traffic.','https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80'],
+      ['Mobile App UI/UX Design','design',420,'UXWizard','Intuitive app designs and prototypes ready for handoff.','https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80'],
+      ['Voice Over — Professional','writing',70,'VoicePro','Warm clear voiceover for commercials and audiobooks.','https://images.unsplash.com/photo-1529101091764-c3526daf38fe?auto=format&fit=crop&w=1200&q=80']
+    ];
+    // auto-generate variations to reach 40 items
+    const items = [];
+    for(let i=0;i<40;i++){
+      const seed = base[i % base.length];
+      const idx = Math.floor(i/seed.length) + 1;
+      const id = 'svc-' + (i+1);
+      const title = (i < base.length) ? seed[0] : seed[0] + ' — Pack ' + (i+1);
+      const cat = seed[1];
+      const price = Math.round(seed[2] * (0.8 + (i%6)/10));
+      const author = seed[3] + (i%5?(' '+(i%7+1)):'');
+      const desc = seed[4] + ' (Package ' + (i+1) + '). Includes revisions and source files.';
+      const img = seed[5];
+      items.push({id,title,cat,price,author,desc,img});
+    }
+    return items;
+  })();
+
+  // render initial chunk (pagination)
+  let renderedCount = 0, pageSize = 12;
+  const servicesGrid = document.getElementById('servicesGrid');
+  function renderServices(list, reset=false){
+    if(reset){ servicesGrid.innerHTML=''; renderedCount=0; }
+    const slice = list.slice(renderedCount, renderedCount + pageSize);
+    slice.forEach(s => {
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = `
+        <div class="thumb"><img src="${s.img}" alt="${s.title}" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230b1b2b%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%239fb4ce%22 font-size=%2214%22 text-anchor=%22middle%22>Image</text></svg>'"></div>
+        <div class="meta-row">
+          <div class="meta-left">
+            <div class="avatar">${s.author[0]||'S'}</div>
+            <div>
+              <div class="title">${s.title}</div>
+              <div class="subtitle">by ${s.author}</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="price">$${s.price}</div>
+            <div class="muted" style="font-size:13px">⭐ 4.8</div>
+          </div>
+        </div>
+        <div style="margin-top:8px;color:var(--muted);font-size:14px">${(s.desc.length>120)? s.desc.slice(0,120)+'...' : s.desc}</div>
+        <div style="display:flex;gap:8px;margin-top:auto">
+          <button class="btn btn-primary" style="flex:1" onclick="openService('${s.id}')">View</button>
+          <button class="btn" style="flex:1;background:transparent;border:1px solid rgba(255,255,255,0.04)" onclick="sendBarter('${s.id}')">Barter</button>
+        </div>
+      `;
+      servicesGrid.appendChild(card);
+    });
+    renderedCount += slice.length;
+    // hide loadMore if no more
+    document.getElementById('loadMore').style.display = (renderedCount >= currentFiltered.length ? 'none' : 'inline-flex');
+  }
+
+  // filter / search state
+  let currentFiltered = services.slice();
+
+  // initial render
+  renderServices(currentFiltered,true);
+
+  // load more button
+  document.getElementById('loadMore').addEventListener('click', ()=> renderServices(currentFiltered,false));
+
+  // search + chips behavior
+  const chips = document.querySelectorAll('.chip');
+  chips.forEach(ch => ch.addEventListener('click', function(){
+    chips.forEach(c=>c.classList.remove('chip-selected'));
+    this.classList.add('chip-selected');
+    const cat = this.getAttribute('data-cat');
+    applyFilters();
+  }));
+  document.getElementById('clearFilters').addEventListener('click', ()=>{
+    document.getElementById('serviceSearch').value='';
+    chips.forEach(c=>c.classList.remove('chip-selected'));
+    document.querySelector('.chip[data-cat="all"]').classList.add('chip-selected');
+    applyFilters();
+  });
+  document.getElementById('serviceSearch').addEventListener('input', ()=> applyFilters());
+  document.getElementById('homeSearchBtn').addEventListener('click', ()=>{
+    const q = document.getElementById('homeSearch').value.trim();
+    if(q){ showSection('services'); document.getElementById('serviceSearch').value=q; applyFilters(); }
+    else showSection('services');
+  });
+
+  function applyFilters(){
+    const q = document.getElementById('serviceSearch').value.trim().toLowerCase();
+    const sel = document.querySelector('.chip-selected') ? document.querySelector('.chip-selected').getAttribute('data-cat') : 'all';
+    currentFiltered = services.filter(s=>{
+      const matchesCat = sel === 'all' ? true : s.cat === sel;
+      const matchesQ = !q ? true : (s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.author.toLowerCase().includes(q));
+      return matchesCat && matchesQ;
+    });
+    // reset grid
+    servicesGrid.innerHTML = '';
+    renderedCount = 0;
+    renderServices(currentFiltered,true);
+    window.scrollTo({top:document.getElementById('services').offsetTop - 80, behavior:'smooth'});
+  }
+
+  /***************** SERVICE DETAIL (overlay) *****************/
+  function openService(id){
+    const svc = services.find(s => s.id === id);
+    if(!svc) return;
+    document.getElementById('detailImg').src = svc.img;
+    document.getElementById('detailTitle').textContent = svc.title;
+    document.getElementById('detailAuthor').textContent = 'by ' + svc.author + ' • ' + svc.cat.toUpperCase();
+    document.getElementById('detailPrice').textContent = '$' + svc.price;
+    document.getElementById('detailDesc').textContent = svc.desc + ' This is a mock detail page, showing full description and package details. Includes revisions and support.';
+    document.getElementById('serviceOverlay').classList.add('open'); document.getElementById('serviceOverlay').setAttribute('aria-hidden','false');
+  }
+  function closeService(e){
+    if(e && e.stopPropagation) e.stopPropagation();
+    document.getElementById('serviceOverlay').classList.remove('open'); document.getElementById('serviceOverlay').setAttribute('aria-hidden','true');
+  }
+  function purchaseService(){ alert('Purchase flow (mock). Integrate Stripe/PayPal/JazzCash on the backend.'); }
+  function sendBarter(id){ alert('Barter request sent (mock). In production this opens a barter flow.'); }
+  document.addEventListener('keydown', (e)=> { if(e.key==='Escape') closeService(); });
+
+  /***************** MESSAGES *****************/
+  window.openThread = function(name){
+    document.getElementById('chatWith').textContent = name;
+    const chatWindow = document.getElementById('chatWindow');
+    chatWindow.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><div style="align-self:flex-start;background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;max-width:70%">'+name+': Hi! Are you available for this project?</div><div style="align-self:flex-end;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:10px;border-radius:10px;max-width:70%">Yes — tell me more.</div></div>';
+  };
+  window.sendMsg = function(){
+    const txt = document.getElementById('msgInput').value.trim();
+    if(!txt) return;
+    const chatWindow = document.getElementById('chatWindow');
+    const bubble = document.createElement('div');
+    bubble.style.alignSelf = 'flex-end';
+    bubble.style.background = 'linear-gradient(90deg,var(--accent),var(--accent-2))';
+    bubble.style.color = '#fff';
+    bubble.style.padding = '10px';
+    bubble.style.borderRadius = '10px';
+    bubble.style.maxWidth = '70%';
+    bubble.style.marginTop = '8px';
+    bubble.textContent = txt;
+    chatWindow.querySelector('div').appendChild(bubble);
+    document.getElementById('msgInput').value = '';
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  };
+
+  /***************** UTILS *****************/
+  // Preload images to reduce flicker
+  services.forEach(s => { const i=new Image(); i.src = s.img; i.onload=()=>{}; i.onerror=()=>{} });
+
+  // basic accessibility: make overlay focusable
+  const overlay = document.getElementById('serviceOverlay');
+  new MutationObserver(()=> {
+    if(overlay.classList.contains('open')) overlay.querySelector('.detail').focus && overlay.querySelector('.detail').focus();
+  }).observe(overlay, {attributes:true,attributeFilter:['class']});
+  </script>
+</body>
+</html>
